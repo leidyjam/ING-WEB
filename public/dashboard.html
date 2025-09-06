@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INSPECTIA-WEB - Dashboard Administrador</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #1E3A8A;
+            --secondary: #3B82F6;
+            --accent: #10B981;
+            --dark: #1F2937;
+            --light: #F9FAFB;
+            --gray: #6B7280;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --info: #3B82F6;
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: #333;
+            display: flex;
+            min-height: 100vh;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, var(--primary) 0%, #172554 100%);
+            color: white;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--card-shadow);
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .logo {
+            padding: 0 20px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .logo img {
+            max-width: 80%;
+            height: auto;
+            border-radius: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .logo img:hover {
+            transform: scale(1.05);
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .menu li a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu li a:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: var(--transition);
+        }
+
+        .menu li a:hover:before, .menu li a.active:before {
+            left: 100%;
+        }
+
+        .menu li a:hover, .menu li a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left: 4px solid var(--accent);
+            padding-left: 16px;
+        }
+
+        .menu li a i {
+            margin-right: 10px;
+            font-size: 18px;
+            transition: var(--transition);
+        }
+
+        .menu li a:hover i, .menu li a.active i {
+            transform: scale(1.1);
+        }
+
+        .user-section {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+
+        .user-avatar:hover {
+            transform: rotate(10deg);
+        }
+
+        .user-info h4 {
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .user-info span {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Contenido principal */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background-color: white;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: #f5f7fb;
+            border-radius: 20px;
+            padding: 5px 15px;
+            width: 300px;
+            transition: var(--transition);
+        }
+
+        .search-bar:focus-within {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            padding: 8px;
+            width: 100%;
+            outline: none;
+        }
+
+        .search-bar i {
+            color: var(--gray);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+        }
+
+        .notification {
+            position: relative;
+            margin-right: 20px;
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .notification:hover {
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Contenedor del dashboard */
+        .dashboard {
+            padding: 30px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .dashboard-header {
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dashboard-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            list-style: none;
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .breadcrumb li:after {
+            content: '/';
+            margin: 0 10px;
+        }
+
+        .breadcrumb li:last-child:after {
+            content: '';
+        }
+
+        .breadcrumb li:last-child {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        /* Stats en tiempo real */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+            animation: slideIn 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .stat-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card:hover:before {
+            width: 8px;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 15px;
+            color: white;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1);
+        }
+
+        .icon-1 { background: linear-gradient(45deg, var(--primary), var(--secondary)); }
+        .icon-2 { background: linear-gradient(45deg, var(--warning), #FFB703); }
+        .icon-3 { background: linear-gradient(45deg, var(--danger), #F28482); }
+        .icon-4 { background: linear-gradient(45deg, #3A0CA3, #7209B7); }
+
+        .stat-info h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        /* Formulario de análisis */
+        .analysis-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease 0.2s both;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .analysis-form {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .url-input-container {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 15px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .analysis-options {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .option-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .option-checkbox:hover {
+            transform: translateY(-2px);
+        }
+
+        .option-checkbox input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .analyze-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .analyze-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: var(--transition);
+        }
+
+        .analyze-btn:hover:before {
+            left: 100%;
+        }
+
+        .analyze-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Resultados del análisis */
+        .results-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease 0.4s both;
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .result-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 20px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            transition: var(--transition);
+        }
+
+        .result-card:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transform: translateY(-3px);
+        }
+
+        .result-card:hover:before {
+            height: 5px;
+        }
+
+        .result-card h4 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .result-card i {
+            font-size: 20px;
+            transition: var(--transition);
+        }
+
+        .result-card:hover i {
+            transform: scale(1.1);
+        }
+
+        .score {
+            font-size: 32px;
+            font-weight: 700;
+            text-align: center;
+            margin: 15px 0;
+            transition: var(--transition);
+        }
+
+        .result-card:hover .score {
+            transform: scale(1.05);
+        }
+
+        .score-excellent { color: var(--accent); }
+        .score-good { color: #3B82F6; }
+        .score-average { color: var(--warning); }
+        .score-poor { color: var(--danger); }
+
+        .issues-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .issues-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .issues-list li:hover {
+            background-color: #f9f9f9;
+            padding-left: 5px;
+        }
+
+        .issues-list li:last-child {
+            border-bottom: none;
+        }
+
+        .recommendations {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            transition: var(--transition);
+        }
+
+        .recommendations:hover {
+            box-shadow: inset 0 0 0 1px #e5e7eb;
+        }
+
+        .recommendations h5 {
+            margin-bottom: 10px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .recommendations ul {
+            padding-left: 20px;
+            color: var(--gray);
+        }
+
+        .recommendations li {
+            margin-bottom: 8px;
+            transition: var(--transition);
+        }
+
+        .recommendations li:hover {
+            color: var(--dark);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Gráficos y contenido principal */
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease 0.6s both;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+
+        .chart-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+        }
+
+        .large-card {
+            grid-column: span 2;
+        }
+
+        /* Actividad reciente */
+        .activity-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+
+        .activity-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .activity-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            transition: var(--transition);
+        }
+
+        .activity-item:hover {
+            background-color: #f9f9f9;
+            padding-left: 5px;
+            border-radius: 8px;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .activity-item:hover .activity-icon {
+            transform: scale(1.1);
+        }
+
+        .activity-details {
+            flex: 1;
+        }
+
+        .activity-details h4 {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .activity-details p {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .activity-time {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        /* Historial de análisis */
+        .history-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease 0.8s both;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .history-table th, .history-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .history-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--dark);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .history-table th:hover {
+            background-color: #e5e7eb;
+        }
+
+        .history-table tr {
+            transition: var(--transition);
+        }
+
+        .history-table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .score-cell {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .score-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .score-excellent-dot { background-color: var(--accent); }
+        .score-good-dot { background-color: #3B82F6; }
+        .score-average-dot { background-color: var(--warning); }
+        .score-poor-dot { background-color: var(--danger); }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            background-color: var(--primary);
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-btn:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        /* Sección de normativas */
+        .standards-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease 1s both;
+        }
+
+        .standards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .standard-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 20px;
+            transition: var(--transition);
+        }
+
+        .standard-card:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transform: translateY(-3px);
+        }
+
+        .standard-card h4 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 2rem 0;
+            margin-top: auto;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+            color: white;
+        }
+
+        .footer-section p, .footer-section a {
+            color: #D1D5DB;
+            margin-bottom: 0.8rem;
+            display: block;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: white;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1.2rem;
+        }
+
+        .social-links a {
+            font-size: 1.5rem;
+            color: #9CA3AF;
+            transition: color 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #374151;
+            font-size: 0.9rem;
+            color: #9CA3AF;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .dashboard-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar .logo h1, .sidebar .menu li a span, .sidebar .user-info {
+                display: none;
+            }
+            
+            .sidebar .menu li a {
+                justify-content: center;
+                padding: 15px;
+            }
+            
+            .sidebar .menu li a i {
+                margin-right: 0;
+            }
+            
+            .sidebar .user-section {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .large-card {
+                grid-column: span 1;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .analysis-form {
+                flex-direction: column;
+            }
+            
+            .url-input-container {
+                min-width: 100%;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+        }
+
+        /* Tooltips */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+            font-weight: normal;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Skeleton loading */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 4px;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .skeleton-block {
+            height: 1em;
+            margin-bottom: 0.5em;
+        }
+
+        /* Micro-interactions */
+        .btn-micro {
+            transition: all 0.3s ease;
+        }
+
+        .btn-micro:active {
+            transform: scale(0.95);
+        }
+
+        /* Leyenda de colores */
+        .color-legend {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .color-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+        }
+
+        .color-box {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <img src="images/logo.gif" alt="INSPECTIA-WEB Logo">
+            <h1>Inspect<span>IA</span></h1>
+        </div>
+        <ul class="menu">
+            <li><a href="#" class="active"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="#"><i class="fas fa-search"></i> <span>Análisis</span></a></li>
+            <li><a href="#"><i class="fas fa-chart-bar"></i> <span>Estadísticas</span></a></li>
+            <li><a href="#"><i class="fas fa-users"></i> <span>Usuarios</span></a></li>
+            <li><a href="#"><i class="fas fa-file-pdf"></i> <span>Reportes</span></a></li>
+            <li><a href="#"><i class="fas fa-cog"></i> <span>Configuración</span></a></li>
+        </ul>
+        <div class="user-section">
+            <div class="user-avatar" id="user-avatar">AD</div>
+            <div class="user-info">
+                <h4 id="user-name">Administrador</h4>
+                <span>Super Usuario</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenido principal -->
+    <div class="main-content">
+        <!-- Topbar -->
+        <div class="topbar">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Buscar análisis, usuarios...">
+            </div>
+            <div class="topbar-actions">
+                <div class="notification">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </div>
+                <button id="logout-btn" class="logout-button" style="background: none; border: none; cursor: pointer; display: flex; align-items: center; color: var(--gray);">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span style="margin-left: 5px;">Cerrar Sesión</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard">
+            <div class="dashboard-header">
+                <h2>Panel de Administración</h2>
+                <ul class="breadcrumb">
+                    <li>INSPECTIA-WEB</li>
+                    <li>Dashboard</li>
+                    <li>Análisis</li>
+                </ul>
+            </div>
+
+            <!-- Stats en tiempo real -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-icon icon-1">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stat-1">142</h3>
+                        <p>Sitios Analizados</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-2">
+                        <i class="fas fa-bug"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stat-2">327</h3>
+                        <p>Problemas Detectados</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-3">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stat-3">28</h3>
+                        <p>Alertas Críticas</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-4">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stat-4">96%</h3>
+                        <p>Precisión del Sistema</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario de análisis -->
+            <div class="analysis-section">
+                <h3 class="section-title"><i class="fas fa-search"></i> Nuevo Análisis de Sitio Web</h3>
+                <p>Analice un sitio web para evaluar su calidad, rendimiento, seguridad y cumplimiento de estándares.</p>
+                
+                <form id="analyze-form" class="analysis-form">
+                    <div class="url-input-container">
+                        <input type="url" id="url-input" class="url-input" placeholder="https://ejemplo.com" required>
+                    </div>
+                    <button type="submit" class="analyze-btn btn-micro">
+                        <i class="fas fa-search"></i>
+                        Analizar Sitio
+                    </button>
+                </form>
+                
+                <div class="analysis-options">
+                    <div class="option-checkbox">
+                        <input type="checkbox" id="opt-security" checked>
+                        <label for="opt-security">Seguridad</label>
+                    </div>
+                    <div class="option-checkbox">
+                        <input type="checkbox" id="opt-performance" checked>
+                        <label for="opt-performance">Rendimiento</label>
+                    </div>
+                    <div class="option-checkbox">
+                        <input type="checkbox" id="opt-seo" checked>
+                        <label for="opt-seo">SEO</label>
+                    </div>
+                    <div class="option-checkbox">
+                        <input type="checkbox" id="opt-accessibility" checked>
+                        <label for="opt-accessibility">Accesibilidad</label>
+                    </div>
+                    <div class="option-checkbox">
+                        <input type="checkbox" id="opt-standards" checked>
+                        <label for="opt-standards">Estándares</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resultados del análisis -->
+            <div class="results-section">
+                <h3 class="section-title"><i class="fas fa-chart-line"></i> Resultados del Análisis</h3>
+                <div id="loading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>Analizando sitio web, por favor espere...</p>
+                </div>
+                <div id="results" class="hidden">
+                    <!-- Los resultados se insertarán aquí -->
+                </div>
+            </div>
+
+            <!-- Contenido del dashboard -->
+            <div class="dashboard-content">
+                <div class="chart-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Distribución de Problemas</h3>
+                            <i class="fas fa-info-circle tooltip" style="color: var(--gray);">
+                                <span class="tooltiptext">Distribución porcentual de problemas detectados en los análisis recientes</span>
+                            </i>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="issuesChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Puntuación Promedio</h3>
+                            <i class="fas fa-info-circle tooltip" style="color: var(--gray);">
+                                <span class="tooltiptext">Puntuación promedio por categoría en los últimos 30 análisis</span>
+                            </i>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="scoreChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card large-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Tendencia de Análisis</h3>
+                            <i class="fas fa-info-circle tooltip" style="color: var(--gray);">
+                                <span class="tooltiptext">Evolución semanal de análisis realizados y problemas detectados</span>
+                            </i>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                        <div class="color-legend">
+                            <div class="color-item">
+                                <div class="color-box" style="background-color: rgba(59, 130, 246, 0.7);"></div>
+                                <span>Análisis Realizados</span>
+                            </div>
+                            <div class="color-item">
+                                <div class="color-box" style="background-color: rgba(239, 68, 68, 0.7);"></div>
+                                <span>Problemas Detectados</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="activity-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Actividad Reciente</h3>
+                        <i class="fas fa-ellipsis-h" style="color: var(--gray);"></i>
+                    </div>
+                    <ul class="activity-list">
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background-color: var(--primary);">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="activity-details">
+                                <h4>Análisis completado</h4>
+                                <p>www.ejemplo.com - Puntuación: 92%</p>
+                            </div>
+                            <div class="activity-time">Hace 5 min</div>
+                        </li>
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background-color: var(--warning);">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <div class="activity-details">
+                                <h4>Análisis iniciado</h4>
+                                <p>www.midominio.org</p>
+                            </div>
+                            <div class="activity-time">Hace 12 min</div>
+                        </li>
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background-color: var(--danger);">
+                                <i class="fas fa-exclamation-circle"></i>
+                            </div>
+                            <div class="activity-details">
+                                <h4>Problema crítico detectado</h4>
+                                <p>Vulnerabilidad de seguridad en sitio cliente</p>
+                            </div>
+                            <div class="activity-time">Hace 27 min</div>
+                        </li>
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background-color: var(--accent);">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="activity-details">
+                                <h4>Reporte generado</h4>
+                                <p>Resumen semanal de análisis</p>
+                            </div>
+                            <div class="activity-time">Hace 1 h</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Historial de análisis -->
+            <div class="history-section">
+                <h3 class="section-title"><i class="fas fa-history"></i> Historial de Análisis</h3>
+                
+                <div class="filters">
+                    <select class="filter-select" id="filter-date">
+                        <option value="">Filtrar por fecha</option>
+                        <option value="7">Última semana</option>
+                        <option value="30">Último mes</option>
+                        <option value="90">Últimos 3 meses</option>
+                    </select>
+                    
+                    <select class="filter-select" id="filter-score">
+                        <option value="">Filtrar por puntuación</option>
+                        <option value="90">Excelente (90%+)</option>
+                        <option value="75">Bueno (75-89%)</option>
+                        <option value="60">Regular (60-74%)</option>
+                        <option value="0">Deficiente (<60%)</option>
+                    </select>
+                    
+                    <select class="filter-select" id="filter-type">
+                        <option value="">Filtrar por tipo</option>
+                        <option value="security">Seguridad</option>
+                        <option value="performance">Rendimiento</option>
+                        <option value="seo">SEO</option>
+                        <option value="accessibility">Accesibilidad</option>
+                    </select>
+                </div>
+                
+                <div class="color-legend">
+                    <div class="color-item">
+                        <div class="color-box score-excellent-dot"></div>
+                        <span>Excelente (90%+)</span>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-box score-good-dot"></div>
+                        <span>Bueno (75-89%)</span>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-box score-average-dot"></div>
+                        <span>Regular (60-74%)</span>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-box score-poor-dot"></div>
+                        <span>Deficiente (<60%)</span>
+                    </div>
+                </div>
+                
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha <i class="fas fa-sort"></i></th>
+                            <th>URL <i class="fas fa-sort"></i></th>
+                            <th>Tipo <i class="fas fa-sort"></i></th>
+                            <th>Puntuación <i class="fas fa-sort"></i></th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        <!-- Los datos del historial se insertarán aquí -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Sección de normativas -->
+            <div class="standards-section">
+                <h3 class="section-title"><i class="fas fa-book"></i> Normativas y Estándares</h3>
+                <p>Nuestros análisis se rigen por los estándares internacionales más reconocidos en calidad de software.</p>
+                
+                <div class="standards-grid">
+                    <div class="standard-card">
+                        <h4><i class="fas fa-certificate" style="color: #3B82F6;"></i> ISO 25010</h4>
+                        <p>Calidad de producto software - Evaluamos 8 características de calidad según estándares internacionales.</p>
+                    </div>
+                    
+                    <div class="standard-card">
+                        <h4><i class="fas fa-universal-access" style="color: #10B981;"></i> WCAG 2.1</h4>
+                        <p>Pautas de accesibilidad web - Garantizamos el cumplimiento del nivel AA de conformidad.</p>
+                    </div>
+                    
+                    <div class="standard-card">
+                        <h4><i class="fas fa-shield-alt" style="color: #EF4444;"></i> OWASP Top 10</h4>
+                        <p>Seguridad en aplicaciones web - Prevención de las 10 vulnerabilidades más críticas.</p>
+                    </div>
+                    
+                    <div class="standard-card">
+                        <h4><i class="fab fa-google" style="color: #F59E0B;"></i> Google Core Web Vitals</h4>
+                        <p>Métricas esenciales de experiencia de usuario - Rendimiento, interactividad y estabilidad visual.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-section">
+                        <h3>INSPECTIA-WEB</h3>
+                        <p>Sistema web para inspección de calidad con IA</p>
+                        <div class="social-links">
+                            <a href="#"><i class="fab fa-linkedin"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-github"></i></a>
+                        </div>
+                    </div>
+                    
+                    <div class="footer-section">
+                        <h3>Enlaces Rápidos</h3>
+                        <a href="#servicios">Servicios</a>
+                        <a href="#normativas">Normativas</a>
+                        <a href="#proceso">Proceso</a>
+                        <a href="#contacto">Contacto</a>
+                    </div>
+                    
+                    <div class="footer-section">
+                        <h3>Servicios</h3>
+                        <a href="#servicios">Auditoría de Seguridad</a>
+                        <a href="#servicios">Análisis de Rendimiento</a>
+                        <a href="#servicios">Control de Calidad</a>
+                        <a href="#servicios">Cumplimiento Normativo</a>
+                    </div>
+                    
+                    <div class="footer-section">
+                        <h3>Contacto</h3>
+                        <p><i class="fas fa-map-marker-alt"></i> Colombia</p>
+                        <p><i class="fas fa-envelope"></i> info@inspectia-web.com</p>
+                        <p><i class="fas fa-globe"></i> www.inspectia-web.com</p>
+                    </div>
+                </div>
+                
+                <div class="footer-bottom">
+                    <p>&copy; 2025 INSPECTIA-WEB – Sistema web para inspección de calidad con IA. Todos los derechos reservados.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Obtener el nombre de usuario del localStorage
+            const userName = localStorage.getItem('userName') || 'Administrador';
+            document.getElementById('user-name').textContent = userName;
+            document.getElementById('user-avatar').textContent = userName.substring(0, 2).toUpperCase();
+
+            // Configurar el botón de logout
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                localStorage.removeItem('authToken');
+                localStorage.removeItem('userName');
+                window.location.href = 'login.html';
+            });
+
+            // Animación de contadores para las stats
+            function animateValue(id, start, end, duration) {
+                const obj = document.getElementById(id);
+                let startTimestamp = null;
+                const step = (timestamp) => {
+                    if (!startTimestamp) startTimestamp = timestamp;
+                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                    const value = Math.floor(progress * (end - start) + start);
+                    obj.innerHTML = value + (id === 'stat-4' ? '%' : '');
+                    if (progress < 1) {
+                        window.requestAnimationFrame(step);
+                    }
+                };
+                window.requestAnimationFrame(step);
+            }
+
+            // Iniciar animación de los contadores
+            setTimeout(() => {
+                animateValue('stat-1', 0, 142, 2000);
+                animateValue('stat-2', 0, 327, 2000);
+                animateValue('stat-3', 0, 28, 2000);
+                animateValue('stat-4', 0, 96, 2000);
+            }, 500);
+
+            // Gráfico de distribución de problemas (doughnut)
+            const issuesCtx = document.getElementById('issuesChart').getContext('2d');
+            const issuesChart = new Chart(issuesCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Seguridad', 'Rendimiento', 'SEO', 'Accesibilidad', 'Estándares'],
+                    datasets: [{
+                        data: [25, 20, 15, 22, 18],
+                        backgroundColor: [
+                            'rgba(239, 68, 68, 0.8)',
+                            'rgba(59, 130, 246, 0.8)',
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(139, 92, 246, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(239, 68, 68, 1)',
+                            'rgba(59, 130, 246, 1)',
+                            'rgba(16, 185, 129, 1)',
+                            'rgba(245, 158, 11, 1)',
+                            'rgba(139, 92, 246, 1)'
+                        ],
+                        borderWidth: 1,
+                        animation: {
+                            animateScale: true,
+                            animateRotate: true
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de puntuación (bar)
+            const scoreCtx = document.getElementById('scoreChart').getContext('2d');
+            const scoreChart = new Chart(scoreCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Seguridad', 'Rendimiento', 'SEO', 'Accesibilidad', 'Estándares'],
+                    datasets: [{
+                        label: 'Puntuación',
+                        data: [82, 76, 89, 68, 91],
+                        backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de tendencia (line)
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            const trendChart = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+                    datasets: [{
+                        label: 'Análisis Realizados',
+                        data: [12, 15, 18, 14, 21, 8, 5],
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    }, {
+                        label: 'Problemas Detectados',
+                        data: [24, 30, 27, 35, 42, 15, 10],
+                        backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Cargar historial de análisis
+            loadAnalysisHistory();
+
+            // Manejar el formulario de análisis
+            document.getElementById('analyze-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const url = document.getElementById('url-input').value;
+                
+                // Mostrar loading
+                document.getElementById('loading').classList.remove('hidden');
+                document.getElementById('results').classList.add('hidden');
+                
+                // Simular análisis (en un sistema real, aquí se conectaría con el backend)
+                setTimeout(() => {
+                    document.getElementById('loading').classList.add('hidden');
+                    document.getElementById('results').classList.remove('hidden');
+                    
+                    // Generar resultados simulados pero realistas
+                    generateRealisticResults(url);
+                    
+                    // Actualizar el historial
+                    loadAnalysisHistory();
+                }, 3000);
+            });
+
+            // Función para cargar el historial de análisis
+            function loadAnalysisHistory() {
+                const historyBody = document.getElementById('history-body');
+                historyBody.innerHTML = '';
+                
+                // Datos de ejemplo para el historial
+                const historyData = [
+                    { date: '2023-10-15', url: 'www.ejemplo.com', type: 'Completo', score: 92 },
+                    { date: '2023-10-14', url: 'www.midominio.org', type: 'Seguridad', score: 85 },
+                    { date: '2023-10-13', url: 'www.test-web.com', type: 'Rendimiento', score: 78 },
+                    { date: '2023-10-12', url: 'www.otraweb.co', type: 'SEO', score: 65 },
+                    { date: '2023-10-11', url: 'www.sitioweb.com', type: 'Accesibilidad', score: 88 },
+                    { date: '2023-10-10', url: 'www.paginaweb.net', type: 'Completo', score: 94 },
+                    { date: '2023-10-09', url: 'www.dominio.com', type: 'Estándares', score: 72 }
+                ];
+                
+                historyData.forEach(item => {
+                    const row = document.createElement('tr');
+                    
+                    // Determinar clase de puntuación
+                    let scoreClass = '';
+                    let scoreDot = '';
+                    if (item.score >= 90) {
+                        scoreClass = 'score-excellent';
+                        scoreDot = 'score-excellent-dot';
+                    } else if (item.score >= 75) {
+                        scoreClass = 'score-good';
+                        scoreDot = 'score-good-dot';
+                    } else if (item.score >= 60) {
+                        scoreClass = 'score-average';
+                        scoreDot = 'score-average-dot';
+                    } else {
+                        scoreClass = 'score-poor';
+                        scoreDot = 'score-poor-dot';
+                    }
+                    
+                    row.innerHTML = `
+                        <td>${formatDate(item.date)}</td>
+                        <td>${item.url}</td>
+                        <td>${item.type}</td>
+                        <td class="score-cell ${scoreClass}">
+                            <span class="score-dot ${scoreDot}"></span>
+                            ${item.score}%
+                        </td>
+                        <td>
+                            <button class="action-btn btn-micro view-report" data-url="${item.url}">
+                                <i class="fas fa-eye"></i> Ver
+                            </button>
+                            <button class="action-btn btn-micro download-report" data-url="${item.url}">
+                                <i class="fas fa-download"></i> PDF
+                            </button>
+                        </td>
+                    `;
+                    
+                    historyBody.appendChild(row);
+                });
+                
+                // Añadir event listeners a los botones
+                document.querySelectorAll('.view-report').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const url = this.getAttribute('data-url');
+                        viewReport(url);
+                    });
+                });
+                
+                document.querySelectorAll('.download-report').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const url = this.getAttribute('data-url');
+                        downloadReport(url);
+                    });
+                });
+            }
+            
+            // Función para formatear fecha
+            function formatDate(dateString) {
+                const options = { year: 'numeric', month: 'short', day: 'numeric' };
+                return new Date(dateString).toLocaleDateString('es-ES', options);
+            }
+            
+            // Función para ver reporte
+            function viewReport(url) {
+                alert(`Viendo reporte de: ${url}`);
+                // Aquí se implementaría la lógica para ver el reporte completo
+            }
+                     // Función para descargar reporte PDF
+            function downloadReport(url) {
+                alert(`Descargando reporte PDF de: ${url}`);
+                // Aquí se implementaría la generación y descarga del PDF
+            }
+
+            // Función para generar resultados realistas del análisis
+            function generateRealisticResults(url) {
+                // Puntuaciones aleatorias pero realistas
+                const securityScore = Math.floor(Math.random() * 30) + 70; // 70-100
+                const performanceScore = Math.floor(Math.random() * 40) + 60; // 60-100
+                const seoScore = Math.floor(Math.random() * 35) + 65; // 65-100
+                const accessibilityScore = Math.floor(Math.random() * 50) + 50; // 50-100
+                const standardsScore = Math.floor(Math.random() * 25) + 75; // 75-100
+                
+                // Puntuación general (promedio ponderado)
+                const overallScore = Math.round(
+                    (securityScore * 0.3) + 
+                    (performanceScore * 0.25) + 
+                    (seoScore * 0.2) + 
+                    (accessibilityScore * 0.15) + 
+                    (standardsScore * 0.1)
+                );
+                
+                // Determinar clase de puntuación
+                let scoreClass = '';
+                if (overallScore >= 90) scoreClass = 'score-excellent';
+                else if (overallScore >= 75) scoreClass = 'score-good';
+                else if (overallScore >= 60) scoreClass = 'score-average';
+                else scoreClass = 'score-poor';
+                
+                // Generar HTML de resultados
+                document.getElementById('results').innerHTML = `
+                    <div style="margin-bottom: 25px;">
+                        <h4>Resultados del análisis para: ${url}</h4>
+                        <p>Análisis completado el ${new Date().toLocaleString()}</p>
+                    </div>
+                    
+                    <div class="score ${scoreClass}">${overallScore}%</div>
+                    
+                    <div class="results-grid">
+                        <div class="result-card">
+                            <h4><i class="fas fa-shield-alt" style="color: #EF4444;"></i> Seguridad</h4>
+                            <div class="score ${securityScore >= 80 ? 'score-good' : securityScore >= 60 ? 'score-average' : 'score-poor'}">${securityScore}%</div>
+                            <ul class="issues-list">
+                                <li><i class="fas fa-check-circle" style="color: #10B981;"></i> HTTPS implementado</li>
+                                <li><i class="fas fa-exclamation-triangle" style="color: #F59E0B;"></i> Headers de seguridad mejorables</li>
+                                <li><i class="fas fa-times-circle" style="color: #EF4444;"></i> 2 vulnerabilidades potenciales detectadas</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="result-card">
+                            <h4><i class="fas fa-tachometer-alt" style="color: #3B82F6;"></i> Rendimiento</h4>
+                            <div class="score ${performanceScore >= 80 ? 'score-good' : performanceScore >= 60 ? 'score-average' : 'score-poor'}">${performanceScore}%</div>
+                            <ul class="issues-list">
+                                <li><i class="fas fa-check-circle" style="color: #10B981;"></i> Tiempo de carga aceptable</li>
+                                <li><i class="fas fa-exclamation-triangle" style="color: #F59E0B;"></i> Imágenes sin optimizar</li>
+                                <li><i class="fas fa-times-circle" style="color: #EF4444;"></i> JavaScript bloqueante detectado</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="result-card">
+                            <h4><i class="fas fa-search" style="color: #10B981;"></i> SEO</h4>
+                            <div class="score ${seoScore >= 80 ? 'score-good' : seoScore >= 60 ? 'score-average' : 'score-poor'}">${seoScore}%</div>
+                            <ul class="issues-list">
+                                <li><i class="fas fa-check-circle" style="color: #10B981;"></i> Metaetiquetas bien implementadas</li>
+                                <li><i class="fas fa-exclamation-triangle" style="color: #F59E0B;"></i> Estructura de encabezados mejorable</li>
+                                <li><i class="fas fa-times-circle" style="color: #EF4444;"></i> Falta descripción en 3 imágenes</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="result-card">
+                            <h4><i class="fas fa-universal-access" style="color: #F59E0B;"></i> Accesibilidad</h4>
+                            <div class="score ${accessibilityScore >= 80 ? 'score-good' : accessibilityScore >= 60 ? 'score-average' : 'score-poor'}">${accessibilityScore}%</div>
+                            <ul class="issues-list">
+                                <li><i class="fas fa-check-circle" style="color: #10B981;"></i> Contraste de colores adecuado</li>
+                                <li><i class="fas fa-exclamation-triangle" style="color: #F59E0B;"></i> 5 elementos sin etiquetas ARIA</li>
+                                <li><i class="fas fa-times-circle" style="color: #EF4444;"></i> Falta texto alternativo en 2 imágenes</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="result-card">
+                            <h4><i class="fas fa-code" style="color: #8B5CF6;"></i> Estándares Web</h4>
+                            <div class="score ${standardsScore >= 80 ? 'score-good' : standardsScore >= 60 ? 'score-average' : 'score-poor'}">${standardsScore}%</div>
+                            <ul class="issues-list">
+                                <li><i class="fas fa-check-circle" style="color: #10B981;"></i> HTML5 válido en un 92%</li>
+                                <li><i class="fas fa-exclamation-triangle" style="color: #F59E0B;"></i> 3 errores de CSS detectados</li>
+                                <li><i class="fas fa-times-circle" style="color: #EF4444;"></i> JavaScript no compatible con todos los navegadores</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="recommendations">
+                        <h5><i class="fas fa-lightbulb"></i> Recomendaciones</h5>
+                        <ul>
+                            <li>Implementar CSP (Content Security Policy) para mejorar la seguridad</li>
+                            <li>Optimizar imágenes para reducir el tiempo de carga</li>
+                            <li>Corregir los errores de validación HTML y CSS</li>
+                            <li>Añadir texto alternativo a todas las imágenes</li>
+                            <li>Mejorar las etiquetas ARIA para una mejor accesibilidad</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-top: 20px; text-align: center;">
+                        <button class="analyze-btn btn-micro" style="margin-right: 10px;" onclick="generatePDF(event)">
+                            <i class="fas fa-download"></i> Descargar Reporte PDF
+                        </button>
+                        <button class="analyze-btn btn-micro" style="background-color: #6B7280;">
+                            <i class="fas fa-envelope"></i> Enviar por Email
+                        </button>
+                    </div>
+                `;
+            }
+                        // Función para generar PDF con el servidor (VERSIÓN MEJORADA)
+            async function generatePDF(event) {
+                try {
+                    console.log('📝 Iniciando generación de PDF...');
+                    event.preventDefault();
+                    
+                    // Tomar el contenido HTML de los resultados
+                    const element = document.getElementById('results');
+                    if (!element || element.classList.contains('hidden')) {
+                        alert('❌ No hay resultados de análisis para generar PDF. Realiza un análisis primero.');
+                        return;
+                    }
+
+                    // Mostrar mensaje de carga
+                    const originalText = event.target.innerHTML;
+                    event.target.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generando PDF...';
+                    event.target.disabled = true;
+
+                    // Obtener la URL analizada del formulario
+                    const urlAnalizada = document.getElementById('url-input').value || 'Sitio web analizado';
+                    
+                    // Crear HTML PROFESIONAL para el PDF
+                    const htmlContent = `
+                        <!DOCTYPE html>
+                        <html>
+                        <head>
+                            <meta charset="UTF-8">
+                            <title>Reporte INSPECTIA-WEB - Análisis de Calidad</title>
+                            <style>
+                                /* Estilos profesionales */
+                                body { 
+                                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+                                    margin: 0;
+                                    padding: 40px;
+                                    color: #2D3748;
+                                    line-height: 1.6;
+                                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                                    min-height: 100vh;
+                                }
+                                
+                                .container {
+                                    background: white;
+                                    border-radius: 20px;
+                                    padding: 40px;
+                                    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+                                }
+                                
+                                .header { 
+                                    text-align: center; 
+                                    margin-bottom: 40px;
+                                    padding: 30px;
+                                    background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);
+                                    border-radius: 15px;
+                                    color: white;
+                                }
+                                
+                                .logo-container {
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    gap: 15px;
+                                    margin-bottom: 20px;
+                                }
+                                
+                                .logo-text {
+                                    font-size: 32px;
+                                    font-weight: bold;
+                                    color: white;
+                                }
+                                
+                                h1 { 
+                                    margin: 0 0 10px 0;
+                                    font-size: 36px;
+                                    font-weight: 700;
+                                }
+                                
+                                .subtitle {
+                                    font-size: 18px;
+                                    opacity: 0.9;
+                                    margin-bottom: 5px;
+                                }
+                                
+                                .report-info {
+                                    display: flex;
+                                    justify-content: space-between;
+                                    background: #F7FAFC;
+                                    padding: 20px;
+                                    border-radius: 10px;
+                                    margin: 20px 0;
+                                    border-left: 4px solid #10B981;
+                                }
+                                
+                                .info-item {
+                                    text-align: center;
+                                }
+                                
+                                .info-label {
+                                    font-size: 12px;
+                                    color: #718096;
+                                    text-transform: uppercase;
+                                    font-weight: 600;
+                                }
+                                
+                                .info-value {
+                                    font-size: 16px;
+                                    font-weight: 700;
+                                    color: #2D3748;
+                                }
+                                
+                                /* Estilos para resultados */
+                                .score { 
+                                    font-size: 42px; 
+                                    font-weight: 800; 
+                                    text-align: center;
+                                    margin: 30px 0;
+                                    padding: 20px;
+                                    border-radius: 15px;
+                                    background: linear-gradient(135deg, #F7FAFC 0%, #EDF2F7 100%);
+                                }
+                                
+                                .score-excellent { 
+                                    color: #10B981;
+                                    border: 3px solid #10B981;
+                                }
+                                
+                                .score-good { 
+                                    color: #3B82F6;
+                                    border: 3px solid #3B82F6;
+                                }
+                                
+                                .score-average { 
+                                    color: #F59E0B;
+                                    border: 3px solid #F59E0B;
+                                }
+                                
+                                .score-poor { 
+                                    color: #EF4444;
+                                    border: 3px solid #EF4444;
+                                }
+                                
+                                .results-grid {
+                                    display: grid;
+                                    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                                    gap: 20px;
+                                    margin: 30px 0;
+                                }
+                                
+                                .result-card {
+                                    background: white;
+                                    border: 1px solid #E2E8F0;
+                                    border-radius: 12px;
+                                    padding: 25px;
+                                    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+                                    transition: all 0.3s ease;
+                                }
+                                
+                                .result-card:hover {
+                                    transform: translateY(-5px);
+                                    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+                                }
+                                
+                                .result-card h4 {
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 12px;
+                                    margin-bottom: 20px;
+                                    color: #1E3A8A;
+                                    font-size: 18px;
+                                }
+                                
+                                .issues-list {
+                                    list-style: none;
+                                    padding: 0;
+                                    margin: 15px 0;
+                                }
+                                
+                                .issues-list li {
+                                    padding: 12px 0;
+                                    border-bottom: 1px solid #EDF2F7;
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 10px;
+                                }
+                                
+                                .issues-list li:last-child {
+                                    border-bottom: none;
+                                }
+                                
+                                .recommendations {
+                                    background: linear-gradient(135deg, #EBF4FF 0%, #E6FFFA 100%);
+                                    padding: 25px;
+                                    border-radius: 12px;
+                                    margin: 30px 0;
+                                    border-left: 4px solid #3B82F6;
+                                }
+                                
+                                .recommendations h5 {
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 10px;
+                                    color: #1E3A8A;
+                                    margin-bottom: 15px;
+                                    font-size: 20px;
+                                }
+                                
+                                .recommendations ul {
+                                    padding-left: 20px;
+                                }
+                                
+                                .recommendations li {
+                                    margin-bottom: 10px;
+                                    color: #4A5568;
+                                }
+                                
+                                .footer {
+                                    text-align: center;
+                                    margin-top: 40px;
+                                    padding: 30px;
+                                    background: #1E3A8A;
+                                    color: white;
+                                    border-radius: 15px;
+                                }
+                                
+                                .footer p {
+                                    margin: 5px 0;
+                                    opacity: 0.9;
+                                }
+                                
+                                .badge {
+                                    display: inline-block;
+                                    padding: 5px 12px;
+                                    border-radius: 20px;
+                                    font-size: 12px;
+                                    font-weight: 600;
+                                    margin-left: 10px;
+                                }
+                                
+                                .badge-success { background: #10B981; color: white; }
+                                .badge-warning { background: #F59E0B; color: white; }
+                                .badge-danger { background: #EF4444; color: white; }
+                            </style>
+                        </head>
+                        <body>
+                            <div class="container">
+                                <div class="header">
+                                    <div class="logo-container">
+                                        <div class="logo-text">INSPECTIA-WEB</div>
+                                    </div>
+                                    <h1>Reporte de Análisis de Calidad</h1>
+                                    <p class="subtitle">Evaluación integral con Inteligencia Artificial</p>
+                                </div>
+                                
+                                <div class="report-info">
+                                    <div class="info-item">
+                                        <div class="info-label">URL Analizada</div>
+                                        <div class="info-value">${urlAnalizada}</div>
+                                    </div>
+                                    <div class="info-item">
+                                        <div class="info-label">Fecha de Generación</div>
+                                        <div class="info-value">${new Date().toLocaleString('es-ES')}</div>
+                                    </div>
+                                    <div class="info-item">
+                                        <div class="info-label">Sistema</div>
+                                        <div class="info-value">INSPECTIA-WEB v2.0</div>
+                                    </div>
+                                </div>
+                                
+                                ${element.innerHTML}
+                                
+                                <div class="footer">
+                                    <p>© 2025 INSPECTIA-WEB - Sistema de auditoría web con IA</p>
+                                    <p>Reporte generado automáticamente - Todos los derechos reservados</p>
+                                </div>
+                            </div>
+                        </body>
+                        </html>
+                    `;
+                    
+                    console.log('Enviando solicitud PDF al servidor...');
+                    
+                    // Enviar solicitud al servidor
+                    const response = await fetch('/api/generate-pdf', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ 
+                            htmlContent: htmlContent,
+                            fileName: 'reporte-profesional-inspectia.pdf'
+                        }),
+                    });
+                    
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        console.error('Error del servidor:', errorText);
+                        throw new Error('Error en el servidor: ' + response.status);
+                    }
+                    
+                    // Convertir respuesta a blob
+                    const blob = await response.blob();
+                    
+                    if (blob.size === 0) {
+                        throw new Error('El PDF recibido está vacío');
+                    }
+                    
+                    console.log('PDF recibido, tamaño:', blob.size, 'bytes');
+                    
+                    // Crear enlace para descargar el PDF
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = 'reporte-profesional-inspectia.pdf';
+                    document.body.appendChild(a);
+                    a.click();
+                    
+                    // Limpiar
+                    setTimeout(() => {
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                        
+                        // Restaurar botón
+                        event.target.innerHTML = originalText;
+                        event.target.disabled = false;
+                        
+                        console.log('✅ PDF profesional descargado correctamente');
+                    }, 100);
+                    
+                } catch (error) {
+                    console.error('Error generando PDF:', error);
+                    
+                    // Restaurar botón en caso de error
+                    const button = event.target;
+                    button.innerHTML = '<i class="fas fa-download"></i> Descargar Reporte PDF';
+                    button.disabled = false;
+                    
+                    alert('❌ Error al generar el PDF: ' + error.message);
+                }
+            }
+
+            // Asegurar que la función esté disponible globalmente
+            window.generatePDF = generatePDF;
+        });
+    </script>
+</body>
+</html>
